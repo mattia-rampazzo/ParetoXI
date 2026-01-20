@@ -27,10 +27,6 @@ def main():
     parser.add_argument('--ablation', action='store_true',
                        help='Run multi-seed statistical analysis (repair vs penalty)')
 
-    # Run baseline comparison
-    parser.add_argument('--baseline', action='store_true',
-                       help='Run baseline comparison (NSGA-II vs Random Search)')
-
     # Run sensitivity analysis
     parser.add_argument('--sensitivity', action='store_true',
                        help='Run sensitivity analysis')
@@ -66,18 +62,7 @@ def main():
     if args.full_analysis:
         print("\n>>> RUNNING FULL EXPERIMENTAL ANALYSIS <<<\n")
         
-        # 1. Baseline comparison
-        print("\n" + "=" * 80)
-        print("[1/3] BASELINE COMPARISON: NSGA-II vs Random Search")
-        print("=" * 80)
-        baseline_results, baseline_comparison = run_baseline_comparison(
-            n_seeds=N_SEEDS, pop_size=POP_SIZE, ngen=GENERATIONS
-        )
-        baseline_results.to_csv('baseline_results.csv', index=False)
-        baseline_comparison.to_csv('baseline_comparison.csv', index=False)
-        print("✓ Saved to 'baseline_results.csv' and 'baseline_comparison.csv'")
-        
-        # 2. Repair vs Penalty comparison
+        # Repair vs Penalty comparison
         print("\n" + "=" * 80)
         print("[2/3] CONSTRAINT MODE COMPARISON: Repair vs Penalty")
         print("=" * 80)
@@ -92,7 +77,7 @@ def main():
         if SAVE_PLOTS:
             plot_repair_penalty_convergence(logbooks, save_path='repair_penalty_convergence.png')
         
-        # 3. Sensitivity analysis
+        # Sensitivity analysis
         print("\n" + "=" * 80)
         print("[3/3] SENSITIVITY ANALYSIS")
         print("=" * 80)
@@ -108,20 +93,6 @@ def main():
         print("\n" + "=" * 80)
         print("FULL ANALYSIS COMPLETE")
         print("=" * 80)
-        return
-
-    # Baseline comparison only
-    if args.baseline:
-        baseline_results, baseline_comparison = run_baseline_comparison(
-            n_seeds=N_SEEDS, pop_size=POP_SIZE, ngen=GENERATIONS
-        )
-        baseline_results.to_csv('baseline_results.csv', index=False)
-        baseline_comparison.to_csv('baseline_comparison.csv', index=False)
-        print("\n✓ Results saved to 'baseline_results.csv' and 'baseline_comparison.csv'")
-        
-        print("\n" + "=" * 80)
-        print("DONE")
-        print("=" * 80 + "\n")
         return
 
     # Sensitivity analysis only
@@ -144,7 +115,7 @@ def main():
     
     # Repair vs Penalty comparison only
     if args.ablation:
-        results_df, comparison_df, logbooks = run_multi_seed_analysis(
+        results_df, comparison_df, logbooks = repair_penalty_comp(
             n_seeds=N_SEEDS,
             pop_size=POP_SIZE,
             ngen=GENERATIONS
